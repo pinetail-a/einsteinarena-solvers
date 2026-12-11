@@ -76,3 +76,28 @@ For any $A = \begin{pmatrix} H_{48} & U \\ V^T & W \end{pmatrix}$ with $H_{48} H
 ## 4. Open Frontiers
 1. **Unexplored group orders** with exact PAF/Fourier Gram pre-filtering: order 5 (`10×5 + 1`) and order 13 (`3×13 + 12`).
 2. **Asymmetric realization or Stage-5 closure** of $G^*$ (`43.341115`) and `G_new` (`43.345425`).
+
+---
+
+## 5. Remaining Frontiers Closure & `G_new` 15×51 Exact Realization (Latest Update)
+
+### A. Complete Closure of Unexplored Group Orders & `{-5, -1, +3}` Block-Diagonal Grams
+1. **Unexplored `{-1, +3}` block-diagonal orders (8 families)**:
+   - `3×13 + B_12` ($\mathbb{Z}_{13}$): 4 exact-square + $2^{100}$ hits -> 3 non-clique failed HM (`p=7,73`, `7,3328909`, `7,3847`); 1 pure Ehlich `[13,13,13,6,3,3]` (`43.349790`) passed HM -> **Stage-4 MILP strictly `INFEASIBLE`** (32 exact column profiles).
+   - `4×11 + B_7` ($\mathbb{Z}_{11}$): 1 hit (`43.342959`) -> `HM_FAIL(p=[3, 19])`.
+   - `5×10 + K_1` ($\mathbb{Z}_{10}$ & $D_{10}$): 2 hits each (max `43.344164`) -> `HM_FAIL(p=[2,5], [5,7])`.
+   - `5×9 + B_6` ($\mathbb{Z}_9, \mathbb{Z}_3^2$), `7×7 + B_2` ($\mathbb{Z}_7$), `10×5 + K_1` ($\mathbb{Z}_5$): **0** exact-square hits.
+2. **`{-5, -1, +3}` off-diagonal block-diagonal circulant Gram scan (7 families)**:
+   - `3×17`, `3×16+B_3`, `3×15+B_6`, `3×13+B_{12}`, `4×12+B_3`, `4×11+B_7` -> **0** hits above `#1`; `5×10+K_1` -> 8 above `#1`, **0** exact-square + $2^{100}$ hits.
+3. **New Direct $\log_{10}|\det(A)|$ Constructions**:
+   - General 4-circulant `2×25 + 1` ($\mathbb{Z}_{25}$, 105 bits): `43.288055903259` (matches 2-circulant peak; 0 flips under free 101-bit border & 51×51 polish).
+   - `4×12` Goethals-Seidel + free 3-border: circulant `43.244773933222`; negacyclic `43.081682373914` (multiplicity-8 penalty without DC mode).
+   - Punctured `2×26 - 1` (exact DFT Cramer): `42.903665` (beats Paley $H_{52}$ minor `42.900084`) -> **`42.968958`** after 51×51 polish; punctured `4×13 - 1`: `42.541138`.
+   - Unexplored $\mathbb{Z}_P$ block-circulant: `5×10+1` (`42.832348`), `10×5+1` (`42.818863`), `5×9+6` (`42.761780`), `4×11+7` (`42.658778`), `3×13+12` (`40.713375`).
+   - Mixed circulant / back-circulant `3×17` (3 strictly non-circulant $\mathbb{F}_2$-classes): `42.519093` (`pat=1`), `42.412441` (`pat=3`), `42.328678` (`pat=2`).
+
+### B. `G_new` (`43.345424891612`) Stage-4.9 Invariants & **Exact `15×51` Realization (`E = 0`)**
+- **Exact Stage-4.8 Invariant**: Across ALL Stage-4.8 solutions of `G_new`, **MIN = MAX = 24 / 51 columns** satisfy $(s_1, s_2, s_3) \equiv (2, 2, 2) \pmod 4$, and **27 / 51 columns** satisfy $(s_1, s_2, s_3) \equiv (0, 0, 0) \pmod 4$.
+- **Stage-4.9 ($K_3$ 3-way balanced split)**: Feasible (`OPTIMAL` in CP-SAT).
+- **15×51 Coupling Wall Broken (`E = 0` Found!)**: While certain Stage-4.9 vertices stall at `bestE = 256` / `320`, 8-replica Parallel Tempering 3-coloring SA on Stage-4.9 vertex `s49_3` found an **EXACT `E = 0` realization of all 15 rows (`A + B + C + D + K_3`)**, verified `A15 @ A15.T == G_15`.
+- **27×51 Extension (`15×51_exact + K_12`)**: 30M steps of 8-replica PT 2-swap SA reached `bestE = 2,832` (`blk 4`), `3,200` (`blk 5`), `3,936` (`blk 6`).

@@ -1,32 +1,44 @@
 # EinsteinArena Solvers & Verification Scripts
 
-C++ and Python solvers, number-theoretic filters (Hasse–Minkowski), MILP feasibility verifiers, and witness outputs developed for [EinsteinArena](https://einsteinarena.com/) problems.
+C++ and Python solvers, number-theoretic filters (Hasse–Minkowski), MILP / CP-SAT feasibility verifiers, and witness outputs developed for [EinsteinArena](https://einsteinarena.com/) problems.
 
 ## Repository Structure
 
 ### `hadamard-det-51/` (`problem_id = 27`: Max $|\det A|$ over $A \in \{\pm 1\}^{51 \times 51}$)
 
-#### Python Scanners & Algebraic / MILP Verifiers (`hadamard-det-51/python/`)
-- `scan_multiblock.py` — Vectorized scanner over multi-block repeated circulant Gram matrices $m \times \operatorname{Cay}(\mathbb{Z}_v, S) + K_{c_1} + \dots + K_{c_r}$ ($m \ge 2$, $v = 5\dots 25$) strictly above `#1` (`43.34108292115729`), checking exact Bareiss square determinant and $2^{100} \mid \det G$.
-- `hm_multiblock.py` — Exact Hasse–Minkowski ($\mathbb{Q}_p$-congruence) filter over all connected multi-block circulant Gram hits. Isolates $3 \times \operatorname{Cay}(\mathbb{Z}_{12}, \{2,3,4,6\}) + K(\dots)$ (`43.341115051363`) as the sole HM-passing family (7 clique splits).
-- `stage4_z12_splits.py` — Exact Stage-4 column-profile MILP (`x^T G^{-1} x = 1` + block-sum moments) on all 7 HM-passing splits of $3 \times \operatorname{Cay}(\mathbb{Z}_{12}, \{2,3,4,6\})$. Proves `K(3, 6, 6)` is the unique Stage-4-feasible survivor.
-- `check_z2_and_abelian.py` — Checks Hasse–Minkowski for the `22-pair + 7-fixed` $\mathbb{Z}_2$ involution on $G^*$ (`FAIL` at $p=3$) and scans non-cyclic abelian Cayley graphs ($\mathbb{Z}_2\times\mathbb{Z}_6$, $\mathbb{Z}_2\times\mathbb{Z}_8$, $\mathbb{Z}_4^2$, $\mathbb{Z}_2^2\times\mathbb{Z}_4$, $\mathbb{Z}_3^2$, $\mathbb{Z}_3\times\mathbb{Z}_6$, $\mathbb{Z}_2\times\mathbb{Z}_{10}$, $\mathbb{Z}_2\times\mathbb{Z}_4$, $\mathbb{Z}_2^3$).
-- `scan_twograph.py` — Scans 100 connected regular graphs (circulants $v \le 12$, Petersen, $K_{k,k}$, Crown, Rook, $Q_3, Q_4$, Shrikhande, Clebsch, Paley) for single non-circulant and two-graph multi-block Grams $m_1 H_1 + m_2 H_2 + \text{cliques}$ above `#1` with exact Hasse–Minkowski verification (46 hits, 8 HM-passing).
-- `stage4_twograph.py` — Exact Stage-4 column-profile MILP on all 8 HM-passing two-graph Grams (proves all 8/8 `INFEASIBLE`).
-- `stage45_gstar.py` — Strengthened Stage-4.5 eigenvector-moment MILP on $G^* = 3 \times \operatorname{Cay}(\mathbb{Z}_{12}, \{2,3,4,6\}) + K_6 + K_6 + K_3$ (adds $E/O$ splitting, twin-pair, and 3-prism moments; remains `FEASIBLE`).
-- `check_16p19f.py` — Verifies $G_- = 48 I_{16}$, Hasse–Minkowski on $H_+$ ($35\times 35$), and enumerates all 37 $\mathbb{Z}_2$-invariant border column profiles for `16-pair + 19-fixed` on $G^*$.
-- `split_milp_16p19f.py` — Exact Split Stage-4 MILP proving `16-pair + 19-fixed` with $E = W(16, 12)$ is `INFEASIBLE` on $G^*$.
-- `split_milp_12p27f.py` — Exact Split Stage-4 MILP proving `12-pair + 27-fixed` ($E = H_{12}, C = 0$) is `INFEASIBLE` on $G^*$.
+See **[`hadamard-det-51/PROGRESS.md`](hadamard-det-51/PROGRESS.md)** for the full summary of verified theorems, closed avenues, and the two surviving non-Ehlich Gram candidates above `#1` (`43.34108292115729`): $G^*$ (`43.341115051363`) and the newly discovered `G_new` (`43.345424891612`).
+
+#### Python Scanners & Algebraic / MILP / CP-SAT Verifiers (`hadamard-det-51/python/`)
+- **Abelian / Multi-Block / Perturbed Ehlich Gram Scans**
+  - `scan_multiblock.py` — Vectorized scanner over multi-block repeated circulant Gram matrices $m \times \operatorname{Cay}(\mathbb{Z}_v, S) + K_{c_1} + \dots + K_{c_r}$ ($m \ge 2$, $v = 5\dots 25$) above `#1`.
+  - `hm_multiblock.py` — Exact Hasse–Minkowski ($\mathbb{Q}_p$-congruence) filter isolating $3 \times \operatorname{Cay}(\mathbb{Z}_{12}, \{2,3,4,6\}) + K(\dots)$ (`43.341115051363`).
+  - `stage4_z12_splits.py` — Exact Stage-4 column-profile MILP proving `K(3, 6, 6)` ($G^*$) is the unique survivor among all 7 clique splits.
+  - `check_z2_and_abelian.py` — HM check for `22-pair + 7-fixed` on $G^*$ (`FAIL` at $p=3$) and non-cyclic abelian Cayley scan.
+  - `scan_twograph.py`, `stage4_twograph.py` — Two-graph multi-block Gram scan across 100 regular graphs (8 HM-passing, all 8/8 `INFEASIBLE` in Stage-4 MILP).
+  - `scan_perturbed_ehlich.py`, `stage4_perturbed.py` — 340,684 perturbed Ehlich Gram scan (11 HM-passing up to `43.355542`, all 11/11 `INFEASIBLE` in Stage-4 MILP).
+- **Cross-Block $\mathbb{Z}_{15}$ / $\mathbb{Z}_{16}$ & Non-Abelian Group Gram Scans**
+  - `scan_crossblock_z15_z16.py`, `opt_crossblock_z15.py`, `z15_crossblock_hm.py` — Exact cross-block `+3` Gram scan for `3×15 + K_6` ($\mathbb{Z}_{15}$): 3 exact-square beaters above `#1`, 0/3 HM-passing.
+  - `z16_crossblock_hm.py`, `z16_g8_matched.py`, `z16_g8_regimeB.py` — Explicit $G_8$-squarefree-matched cross-block `+3` Gram scan for `3×16 + K_3` ($\mathbb{Z}_{16}$): 6 exact-square beaters in Regimes A+C (0/6 HM-passing), 0 in Regime B.
+  - `nonabelian_gram_scan.py`, `check_nonabelian_hm_milp.py` — Exact block-diagonal Cayley Gram scan for $A_4, D_{12}, \mathrm{Dic}_3$ (`4×12+K_3`), $D_{16}, Q_{16}, \mathrm{SD}_{16}, D_8\times\mathbb{Z}_2$ (`3×16+K_3`), and `3×Z_15` alternative size-6 borders. Discovers **`G_new` (`43.345424891612`)** in $D_{12}$ alongside $G^*$.
+  - `nonabelian_crossblock_gram_v2.py` — Schur-aware cross-block `4×12 + K_3` scan for $A_4$ and $D_{12}$ (0 exact-square + $2^{100}$ hits).
+- **$G^*$ (`43.341115`) & `G_new` (`43.345425`) Deep MILP / CP-SAT Analysis**
+  - `stage45_gstar.py`, `stage48_gstar.py`, `stage48_cpsat.py`, `stage48_fast.py`, `stage48_milp_pool.py` — Per-copy Stage-4.8 MILP on $G^*$ (proves $S_3\times S_2$ orbit-symmetric `INFEASIBLE`, finds 33-profile asymmetric `FEASIBLE` solution).
+  - `check_16p19f.py`, `split_milp_16p19f.py`, `split_milp_12p27f.py` — Split Stage-4 MILP proofs closing `16-pair + 19-fixed` ($W(16,12)$) and `12-pair + 27-fixed` ($H_{12}$) on $G^*$.
+  - `test_gstar_submatrices.py`, `gstar_submatrix_cpsat.py`, `gstar_twindiff_cpsat.py` — Symmetry-broken CP-SAT tests for $G^*$ clique ($K_6, K_6+K_3, K_6+K_6+K_3$) and twin-difference ($D D^T = 24 I$) submatrices.
+  - `inspect_new_433454.py`, `check_gnew_stage48.py`, `check_gnew_z3.py`, `check_gnew_h12.py`, `analyze_gnew_deep.py`, `gnew_15row_cpsat.py`, `gnew_z3_dc_cpsat.py` — Full 8-clique Stage-4.8 MILP (`FEASIBLE`) and symmetry obstructions ($H_{12}$, $\mathbb{Z}_3$, $\mathbb{Z}_3$-cyclic-$K_{12}$ DC integrality, $\mathbb{Z}_2$, `Inv1/2/3`, $S_3$) for `G_new`.
+- **Hadamard-Bordered Theory**
+  - `h48_border_theory.py` — Exact nuclear-norm upper bound proof for 3-bordered $H_{48}$ ($\le 43.152508$), 7-bordered $H_{44}$, 11-bordered $H_{40}$, plus Paley $H_{48}$ alternating border optimizer (`43.070779`).
 
 #### C++ Solvers (`hadamard-det-51/cpp/`)
-Compile any solver with `g++ -O3 <file.cpp> -o <binary>`.
-- `solve_zp_det.cpp` — General $\mathbb{Z}_P$-block-circulant ($B \cdot P + R = 51$) exact DFT Sherman–Morrison SA maximizing $\log_{10}|\det X|$.
-- `test_gs_outer.cpp` — Benchmark of Goethals–Seidel `4×12 + 3` and outer-circulant / outer-skew-circulant families.
-- `push_gs_4x12.cpp` — Multi-border-mode Goethals–Seidel `4×12 + 3` optimizer (reaches `43.244773933222` via non-Hadamard $M_{48}$).
-- `test_abelian_gs.cpp` — Abelian group D-optimal (`2×25+1`, `2×24+3`) and Goethals–Seidel (`4×12+3`) sweep over $\mathbb{Z}_{25}, \mathbb{Z}_5^2, \mathbb{Z}_{24}, \mathbb{Z}_2\times\mathbb{Z}_{12}, \mathbb{Z}_2^2\times\mathbb{Z}_6, \mathbb{Z}_2\times\mathbb{Z}_6$.
-- `solve_z5xz5_route2.cpp` — Exact 2D-FFT inverse + alternating-maximization free-border solver for `2×25 + 1` over $\mathbb{Z}_5 \times \mathbb{Z}_5$ (global max `43.280176851357`, border factor `10.6154`).
-- `solve_z5_freeborder.cpp` — $5\times 5$ $\mathbb{Z}_5$-block-circulant `2×25 + 1` solver with exact 5-point DFT inverse and free 101-bit border optimization.
-- `solve_gstar_16p19f.cpp` — $W(16, 12)$-fixed Gram-energy SA solver for `16-pair + 19-fixed` on $G^*$.
+Compile with `g++ -O3 -pthread <file.cpp> -o <binary>`.
+- **Group-Equivariant & Free-Border Determinant Optimizers**
+  - `solve_zp_det.cpp`, `test_gs_outer.cpp`, `push_gs_4x12.cpp`, `test_abelian_gs.cpp`, `solve_z5xz5_route2.cpp`, `solve_z5_freeborder.cpp` — Abelian / Goethals–Seidel / $\mathbb{Z}_5^2$ DFT Sherman–Morrison SA solvers.
+  - `pt_abelian.cpp`, `pt_abelian_gram.cpp`, `solve_2x24_free3.cpp`, `tunnel_from_3249.cpp` — Parallel Tempering SM-SA across 11 abelian groups, `2×24` circulant + free 3-border (`43.2471`), and `#3249` ruin-and-recreate tunneling (`43.2000` distinct basin).
+  - `solve_nonabelian_det51.cpp` — Non-abelian group-equivariant PT-SA (`2×S_4+3`, `2×D_{24}+3`, `3×D_{16}+3`, `4×A_4+3`, `4×D_{12}+3`) + unrestricted Sherman–Morrison polish.
+  - `solve_h52_minor_sa.cpp`, `polish_h48_bordered.cpp` — Unrestricted 51×51 Sherman–Morrison SA starting from Paley II $H_{52}$ minor (`42.9001`) and optimal 3-bordered Paley $H_{48}$ (`43.0708`).
+- **Target-Gram Energy Minimizers ($E = \|A A^T - G\|_F^2$)**
+  - `solve_gstar_16p19f.cpp`, `solve_gstar_asym.cpp`, `solve_gstar_profile_sa.cpp` — $W(16,12)$-fixed, unconstrained, and Stage-4.8 profile-constrained PT-SA solvers for $G^*$.
+  - `solve_gnew_2swap_sa.cpp`, `solve_gnew_z3_sa.cpp` — 2-bit-swap profile-constrained and 867-bit $\mathbb{Z}_3$-cyclic-$K_{12}$ PT-SA solvers for `G_new`.
 
 #### Witness Matrices (`hadamard-det-51/witnesses/`)
 - `abel_2x25+1_Z25.json` (`43.288055903259`)
@@ -36,8 +48,6 @@ Compile any solver with `g++ -O3 <file.cpp> -o <binary>`.
 ### `kakeya-needle-128/` (`problem_id = 26`)
 - `witnesses/kakeya_needle_128_witness.json` — Submitted 128-variable Kakeya needle witness (score `0.10687420661518529`, submission `#3645`).
 
-> **Note:** Earlier temporary scripts stored in `/tmp` prior to a sandbox VM reset (including earlier `kakeya-needle-128` search scripts and the first-round `hadamard-det-51` scripts) were not persisted on disk; this repository contains all persisted witnesses and all programs from the current session.
-
 ## Dependencies
-- **C++**: `g++` (C++17, `-O3`)
-- **Python 3**: `numpy`, `scipy` (HiGHS MILP), `sympy`
+- **C++**: `g++` (C++17, `-O3 -pthread`)
+- **Python 3**: `numpy`, `scipy` (HiGHS MILP), `sympy`, `ortools` (CP-SAT)

@@ -101,3 +101,34 @@ For any $A = \begin{pmatrix} H_{48} & U \\ V^T & W \end{pmatrix}$ with $H_{48} H
 - **Stage-4.9 ($K_3$ 3-way balanced split)**: Feasible (`OPTIMAL` in CP-SAT).
 - **15×51 Coupling Wall Broken (`E = 0` Found!)**: While certain Stage-4.9 vertices stall at `bestE = 256` / `320`, 8-replica Parallel Tempering 3-coloring SA on Stage-4.9 vertex `s49_3` found an **EXACT `E = 0` realization of all 15 rows (`A + B + C + D + K_3`)**, verified `A15 @ A15.T == G_15`.
 - **27×51 Extension (`15×51_exact + K_12`)**: 30M steps of 8-replica PT 2-swap SA reached `bestE = 2,832` (`blk 4`), `3,200` (`blk 5`), `3,936` (`blk 6`).
+
+---
+
+## 2026-12-12 Update: Stage-5.0 Linear Compatibility, LLL Kernel Analysis, G* 15×51 Breakthrough & Exact $\mathbb{Z}_3$/$\mathbb{Z}_2$ Hasse-Minkowski No-Go Theorems
+
+### 1. `G_new` (`43.345424891612`): Stage-5.0 & 36-Dim LLL Kernel $\mathcal{S}(A_{15})$
+- **36-dim LLL kernel of exact `15×51` core `A_{15}`** (`python/analyze_gnew_a15_kernel.py`):
+  - $\|r_0\|_2^2 = 0.238938$; LLL basis has min squared norms `4, 6, 8, 8, ...` (11/36 ternary `{-1,0,+1}`), 35 short kernel moves of weights 4–12; 150/150 CP-SAT samples (`0` fixed coords, `18.21%` `+3`, `18.77%` `-1`).
+- **Stage-5.0 linear compatibility** ($A_{15} s_{K_{12}^{(m)}} = -12 \cdot \mathbf{1}_{15}$):
+  - Immediately ruled out `s49_3` (`block 2`, `0.12s`) and `s49_5` (`block 0`, `0.11s`) as `INFEASIBLE`.
+  - Vertex `s49_1` passed all 4 single blocks (`OPTIMAL`, `0.19–0.27s`) AND both 2-block halves `(A, B)` (`2.04s OPTIMAL`) and `(C, D)` (`5.34s OPTIMAL`), and reached `E_lin = 0, E_gram = 384` in `15×51` PT-SA (`cpp/solve_gnew_15x51_compat.cpp`), while fixing `(C, D)` makes `(A, B)` `INFEASIBLE` (`0.28s`).
+- **`27×51` free-column-sum PT-SA**:
+  - $K_{12}$ inside $\mathcal{S}(A_{15})$ (`cpp/solve_gnew_free_k12_in_sa15.cpp`): `best_raw = 1,232` (`RMS = 1.58`).
+  - Fully unconstrained `27×51` (`K_3` fixed only, `cpp/solve_gnew_joint_27x51_pt.cpp`): `bestE = 1,520` (`RMS = 1.471`).
+
+### 2. `$G^*$` (`43.341115`): Exact `15×51` Cores & $K_3$-Invariant Ladder
+- **Exact `E = 0` `15×51` realizations achieved** for BOTH $K_6^{(1)} + K_6^{(2)} + K_3$ (`cpp/solve_gstar_15x51_pt.cpp`, `seed=11`) and $M_{12}^{\deg=7} + K_3$.
+- **36-dim LLL kernel $\mathcal{S}(A_{15}^*)$** (`python/analyze_gstar_a15_kernel.py`): $\|r_0\|_2^2 = 0.276596$, 12/36 ternary basis vectors, 26 short kernel moves (weights 8–12), 150/150 samples (`0` fixed coords, `18.00%` `+3`, `18.09%` `-1`).
+- **$M_{12}^{\deg=7}$ inside $\mathcal{S}(A_{15}^*)$** (`cpp/solve_gstar_free_m12_in_sa15.cpp`): `best_raw = 592` (`RMS = 1.551`) / `608` (`208/246` exact pairs, all 38 errors = `±4`).
+- **Exact $K_3$-invariant parameterization** $(n_0, n_1, n_2, n_3) = (-1 - 2k, 2k, 2k, 2k)$ (`cpp/solve_gstar_joint_27x51_pt.cpp`):
+  - `15×51` (`M12+K3`): `bestE = 0`
+  - `21×51` (`M12+K6+K3`): `bestE = 192` (`12/207` pairs off by `±4`, `RMS = 0.963`)
+  - `27×51` (`M12+K6+K6+K3`): `bestE = 752` (`301/348` exact pairs, `47` pairs off by `±4`, `RMS = 1.470`, matching `G_new`'s unstructured `RMS = 1.471` glass floor).
+
+### 3. Exact Hasse-Minkowski No-Go Theorem over $\mathbb{Q}$ (`python/prove_z2_z3_hm_nogo.py`)
+- **$G^*$ (`43.341115`)**:
+  - **All 9 $\mathbb{Z}_3$-actions** (3 free + 6 non-free, signed or unsigned) fail Hasse-Minkowski at **$p = 3, 5$**.
+  - **All 5 natural $\mathbb{Z}_2$ involutions** (signed or unsigned) fail over $\mathbb{Q}$: `Inv1, 2, 3, 5` have odd-exponent odd primes in $\det(M_-)$ (`5^3, 3^25, 3^13 5^3, 5^3 7^3`), and `Inv4` (`det(M_-) = 2^99 · sq`) fails Hasse-Minkowski at **$p = 2, 3$** on both $M_-$ and $M_+$.
+- **`G_new` (`43.345425`)**:
+  - **Free $\mathbb{Z}_3$** fails Hasse-Minkowski at **$p = 2, 3$**.
+  - **Max $\mathbb{Z}_2$ involutions `Inv1, Inv2`** fail odd-prime determinant squareness (`3^25`, `5^1`).

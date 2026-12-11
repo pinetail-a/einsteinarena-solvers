@@ -124,7 +124,7 @@ seen_sols = set()
 n_s49 = 0
 n_clean = 0
 t0 = time.time()
-for trial in range(12):
+for trial in range(60):
     c_vec = np.zeros(n_vars)
     c_vec[:n_p] = rng.choice([-1.0, 0.0, 1.0], size=n_p, p=[0.05, 0.90, 0.05])
     res = milp(c=c_vec, integrality=np.ones(n_vars), bounds=Bounds(lb, ub),

@@ -18,6 +18,7 @@ int main(int argc, char** argv) {
     int seed = (argc > 3) ? atoi(argv[3]) : 1;
     long long w_gram = (argc > 4) ? atoll(argv[4]) : 8;
     string out_path = (argc > 5) ? argv[5] : "";
+    long long w_lin = (argc > 6) ? atoll(argv[6]) : 1;
 
     int prof[51][8], k3g[51];
     ifstream ifs(in_path);
@@ -94,7 +95,8 @@ int main(int argc, char** argv) {
                 long long d = s + 12;
                 R.E_lin += d * d;
             }
-        if (R.E_gram + R.E_lin < best_raw) { best_raw = R.E_gram + R.E_lin; best_rep = R; }
+        long long raw = R.E_gram + (w_lin > 0 ? R.E_lin : 0);
+        if (raw < best_raw) { best_raw = raw; best_rep = R; }
     }
 
     int per_rep = steps / NR;
@@ -126,7 +128,7 @@ int main(int argc, char** argv) {
                 if (dl1) { int o = R.dotS[r1][m] + 12, n = o + dl1; dEl += 1LL*n*n - 1LL*o*o; }
                 if (dl2) { int o = R.dotS[r2][m] + 12, n = o + dl2; dEl += 1LL*n*n - 1LL*o*o; }
             }
-            long long dE = w_gram * dEg + dEl;
+            long long dE = w_gram * dEg + w_lin * dEl;
             if (dE <= 0 || u01(rng) < exp(-dE / temps[r])) {
                 R.A[r1][c1] = -R.A[r1][c1]; R.A[r1][c2] = -R.A[r1][c2];
                 R.A[r2][c1] = -R.A[r2][c1]; R.A[r2][c2] = -R.A[r2][c2];
@@ -144,19 +146,20 @@ int main(int argc, char** argv) {
                     R.dotS[r2][m] += d2_c1 * s1 + d2_c2 * s2;
                 }
                 R.E_gram += dEg; R.E_lin += dEl;
-                if (R.E_gram + R.E_lin < best_raw) { best_raw = R.E_gram + R.E_lin; best_rep = R; }
+                long long raw = R.E_gram + (w_lin > 0 ? R.E_lin : 0);
+                if (raw < best_raw) { best_raw = raw; best_rep = R; }
             }
         }
         if ((st & 1023) == 1023) {
             for (int r = 0; r < NR - 1; r++) {
-                long long E1 = w_gram * reps[r].E_gram + reps[r].E_lin;
-                long long E2 = w_gram * reps[r + 1].E_gram + reps[r + 1].E_lin;
+                long long E1 = w_gram * reps[r].E_gram + w_lin * reps[r].E_lin;
+                long long E2 = w_gram * reps[r + 1].E_gram + w_lin * reps[r + 1].E_lin;
                 double acc = ((1.0 / temps[r]) - (1.0 / temps[r + 1])) * (E1 - E2);
                 if (acc >= 0.0 || u01(rng) < exp(acc)) swap(reps[r], reps[r + 1]);
             }
         }
     }
-    cout << in_path << " seed=" << seed << " w=" << w_gram << " | best_raw=" << best_raw
+    cout << in_path << " seed=" << seed << " w=(" << w_gram << "," << w_lin << ") | best_raw=" << best_raw
          << " (E_gram=" << best_rep.E_gram << ", E_lin=" << best_rep.E_lin << ")" << endl;
     if (best_raw == 0 && !out_path.empty()) {
         ofstream ofs(out_path);

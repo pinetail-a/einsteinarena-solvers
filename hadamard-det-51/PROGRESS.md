@@ -132,3 +132,31 @@ For any $A = \begin{pmatrix} H_{48} & U \\ V^T & W \end{pmatrix}$ with $H_{48} H
 - **`G_new` (`43.345425`)**:
   - **Free $\mathbb{Z}_3$** fails Hasse-Minkowski at **$p = 2, 3$**.
   - **Max $\mathbb{Z}_2$ involutions `Inv1, Inv2`** fail odd-prime determinant squareness (`3^25`, `5^1`).
+
+---
+
+## 2026-12-12 Update 2: $S(A_{15})$ Enumeration, Stage-5.1 Column CSP ($A^T G^{-1} A = I$) & Profile Compatibility
+
+### 1. Stage-4.9 Vertices, $A_{15}$ Collection & Joint CP-SAT
+- **CLEAN Stage-4.9 vertices** (`python/filter_gnew_stage50.py`, 60 trials): 2 vertices (`gnew_s50_clean_0.txt`, `gnew_s50_clean_1.txt`) passed all 4 single-block Stage-5.0 checks (`OPTIMAL`).
+  - `cpp/solve_gnew_15x51_compat.cpp` (`2e8` steps × 10 seeds each): all 20 `w_lin=1` runs hit `E_gram >= 256` (19 with `E_lin=0, E_gram=256..448`; 1 with `E_gram=384, E_lin=96`), and all 20 `w_lin=0` runs stalled at the `E_gram = 256` coupling wall.
+  - Joint Gram + Stage-5.0 CP-SAT (`python/gnew_s50_joint_cpsat.py`, `num_search_workers=10`): `clean_0` timed out `UNKNOWN` (`1800.84s`), `clean_1` ended `UNKNOWN` (`30377.03s`).
+- **Additional Stage-4.9 vertices & 32 distinct exact $A_{15}$ cores**:
+  - Extending `python/analyze_gnew_15x51_wall.py` MILP `time_limit` to `60.0s` produced `gnew_s49_0.txt` (`min_xor_pairs`) and `gnew_s49_2.txt` (`max_xor_pairs`). Under `w_lin=0` (`seed=1..15`), **30 / 30 runs** immediately reached `E_gram = 0` (`data/gnew/a15_s49_{0,2}_s{1..15}.txt`).
+  - Unconstrained 15×51 PT-SA (`cpp/solve_gnew_15x51_free.cpp`, $K_3$ canonical, 12 free rows, `1e9` steps × 10 seeds): **2 / 10** (`seed=5, 8`) reached `E_gram = 0` (`a15_free_s5.txt`, `a15_free_s8.txt`), 8 / 10 stalled at `bestE = 32`. Total **32 unique exact $A_{15}$** matrices collected.
+
+### 2. Exact $S(A_{15})$ Meet-in-the-Middle Enumeration (`cpp/enum_gnew_k12_rows.cpp`)
+- Split 51 columns into `24 + 27` with 64-bit linear hashing + 16-bit prefix index + exact 15-row verification. Self-tests on `a15_s49_0_s1` (`r=0`, `r=12` Gram targets) uniquely recovered `A15[r]` (`total=1` each).
+- Enumerating $S(A_{15}) = \{x \in \{\pm 1\}^{51} : A_{15} x = -\mathbf{1}_{15}\}$ yielded **`N = 183,539`** (`121.13s`) for `a15_s49_0_s1` and **`N = 872,544`** (`127.90s`) for `a15_s49_2_s1`, making $O(N^2)$ row-Gram / 12-clique enumeration intractable and motivating the dual column-space reduction.
+
+### 3. Stage-5.1 Column-Space CSP ($A^T G^{-1} A = I_{51}$, `python/gnew_stage51_column_csp.py`)
+- Using $G_{\text{new}} = 48 I_{51} + U W U^T$ and $G^{-1} = \frac{1}{48} I_{51} + U H U^T$ with $H = -\frac{1}{48}(48 I_8 + W D)^{-1} W$ (exact common denominator $L = 2,090,880$; verified $G G^{-1} = I_{51}$ and $s^T H s = -1/16$ across all 308 profiles), off-diagonal column dot products satisfy $a_c \cdot a_d = -48\, s_c^T H s_d$.
+- All **32 / 32 exact $A_{15}$ matrices** were proved **strictly `INFEASIBLE`** in `1.04–1.41s` each:
+
+| $A_{15}$ Family | Count | Init $|D_c|$ (min / max / sum) | Stage-5.1 Status | Runtime |
+| :--- | :--- | :--- | :--- | :--- |
+| `a15_s49_0_s1..s15` | 15 | `3 / 12 / 390` | **15/15 `INFEASIBLE_PAIR(0,5)`** | `1.058–1.405s` |
+| `a15_s49_2_s1..s15` | 15 | `3 / 12 / 390` | **15/15 `INFEASIBLE_PAIR(0,14)`** | `1.035–1.186s` |
+| `a15_free_s5`, `s8` | 2 | `0 / 9 / 52` and `0 / 9 / 42` | **2/2 `INFEASIBLE_EMPTY_DOMAIN`** | `1.167s`, `1.157s` |
+
+- **Profile-pair integrality obstruction**: On `s49_0` `(0,5)` and `s49_2` `(0,14)`, all $3 \times 3 = 9$ candidate $(s_4,s_5,s_6)$ pairs yield non-integer $-48 s_c^T H s_d$. Across all $308^2 = 94,864$ ordered profile pairs, only **21,584 (22.75%)** satisfy $-48 p^T H q \in \mathbb{Z}$ (all of which lie in $[-51, 51]$ odd). The four Stage-4.9 vertices themselves violate this integrality on **785–836 / 1,275** column pairs (`s49_0`: 836, `s49_2`: 795, `clean_0`: 785, `clean_1`: 785).

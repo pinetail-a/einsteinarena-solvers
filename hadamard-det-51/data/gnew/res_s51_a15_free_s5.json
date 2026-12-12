@@ -1,0 +1,12 @@
+{
+  "a15_path": "data\\gnew\\a15_free_s5.txt",
+  "L": 2090880,
+  "init_min_dom": 0,
+  "init_max_dom": 9,
+  "init_sum_dom": 52,
+  "ac_min_dom": 0,
+  "ac_max_dom": 0,
+  "ac_sum_dom": 0,
+  "status": "INFEASIBLE_EMPTY_DOMAIN",
+  "elapsed_s": 1.167
+}

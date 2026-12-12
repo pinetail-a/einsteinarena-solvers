@@ -1,0 +1,12 @@
+{
+  "a15_path": "C:\\antigravity_test\\Unsolved_problem\\einsteinarena-solvers\\hadamard-det-51\\data\\gnew\\a15_s49_2_s1.txt",
+  "L": 2090880,
+  "init_min_dom": 3,
+  "init_max_dom": 12,
+  "init_sum_dom": 390,
+  "ac_min_dom": 0,
+  "ac_max_dom": 0,
+  "ac_sum_dom": 0,
+  "status": "INFEASIBLE_PAIR(0,14)",
+  "elapsed_s": 1.115
+}

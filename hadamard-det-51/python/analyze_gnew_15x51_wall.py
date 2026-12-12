@@ -101,7 +101,7 @@ def solve_k3_split(sol_counts):
 exported = []
 for idx, (name, c_vec) in enumerate(objectives):
     res = milp(c=c_vec, integrality=np.ones(n_p), bounds=Bounds(0, 51),
-               constraints=LinearConstraint(A48, b48, b48), options={"time_limit": 3.0})
+               constraints=LinearConstraint(A48, b48, b48), options={"time_limit": 60.0})
     if res.x is None: continue
     sol = np.rint(res.x).astype(int)
     xor_tot = int(round(np.dot(n_xor_pairs, sol)))

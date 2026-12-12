@@ -132,3 +132,50 @@ For any $A = \begin{pmatrix} H_{48} & U \\ V^T & W \end{pmatrix}$ with $H_{48} H
 - **`G_new` (`43.345425`)**:
   - **Free $\mathbb{Z}_3$** fails Hasse-Minkowski at **$p = 2, 3$**.
   - **Max $\mathbb{Z}_2$ involutions `Inv1, Inv2`** fail odd-prime determinant squareness (`3^25`, `5^1`).
+
+## 2026-12-12 (Part 2) Update: 100% Gram-First Closures, Direct/Joint/Non-Abelian/Punctured Searches, Exact Zonotope LNS & `#3249` Dissection
+
+### 1. 100% Exact Gram-First Closures (All 0 Survivors Above `#1 = 43.34108292115729`)
+
+| Gram Family | Candidates Scanned | Exact Square + $2^{100}\mid\det$ | Exact HM = PASS | Stage-4 / 4.8 / Farkas Survivors |
+| :--- | ---: | ---: | ---: | :---: |
+| `G_new` (`43.345425`) & `$G^*$` (`43.341115`) | — | 2 | 2 | **0** (exact Python `int` Farkas certificates: `308/308` & `3,575/3,575`) |
+| Pure-clique asymmetric `{-1, +3}` ($k \le 10$) | full | 80,774 | 39,844 | **0 / 39,844** |
+| Mixed clique / indep-set `{-1, +3}` ($k \le 8$) | full | 6,283 | 1,551 | **0 / 1,551** |
+| `{-5, -1, +3}` sparse-perturbed Ehlich | 72,173,688 | 2,842 | 595 | **0 / 595** |
+| Heterogeneous non-clique regular block-diag `{-1, +3}` (147 blocks) | 72,262,281 | 8,947 | 391 | **0 / 391** (`82` 0-profiles, `303` Stage-4 LP infeas, `6` LP feas $\to$ 5 closed in fine LP / Round 1–2, 1 is `$G^*$`) |
+
+### 2. Multi-Value Direct, Twisted, Joint Core + Free-Border, Non-Abelian & Punctured `52-1` Explorations
+All scores cross-verified against direct $51\times 51$ LU ($\text{err} \le 1.4\times 10^{-14}$).
+
+| Category | Family / Ansatz | Raw / Core+Border | 51×51 Polish (SM / 2-Row Zonotope) | Gap vs `#1` | Notes |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Multi-value Direct** | `Skew-Z2 25×2 + 1` (1,351b) | `43.288055903259` | `43.288055903259` | `-0.053027` | Warm from `2×25+1` stuck (`polish=0`, 32M SM PT-SA); fresh `42.824982` |
+| **Multi-value Direct** | `Symplectic-Z5 2×(5×5_Z5) + 1` (271b) | `43.288055903259` | `43.288055903259` | `-0.053027` | Warm stuck (`polish=0`); fresh `42.734978` |
+| **Multi-value Direct** | `17×3` ($\mathbb{Z}_3$-circ, 867b) | `42.891131581610` | `42.891131581610` | `-0.449951` | Paley-17 init (64M×2 $O(1)$-SM PT-SA); fresh `42.891042` |
+| **Twisted** | $H_4$-Twisted `3×17` (8 new classes, 153b) | `42.714651` | — | `-0.626432` | Best class `(1,4,4,4)` |
+| **Twisted** | Twisted `2×25+1` ($k\in\{24,7,6\}$, 105b) | `42.214107` | — | `-1.126976` | Best at $k=7$ |
+| **Joint Core+Free3** | `2×(Z_12×Z_2)` 2-circ + free3 | `43.247086585576` | `43.247086585576` | `-0.093996` | Matches `2×Z_24+free3` to 12 digits (`+0.094579` over $H_{48}$ bound) |
+| **Joint Core+Free3** | `2×(Z_6×Z_2^2)` 2-circ + free3 | `43.207497594270` | `43.207497594270` | `-0.133585` | — |
+| **Joint Core+Free3** | `3×16` 3-circ + free3 | `43.108599037477` | `43.108599037477` | `-0.232484` | `9-circ`: `42.720141` |
+| **Joint Core+Free2** | `1×(Z_7×Z_7)` (49b) + free2 | `43.003882689883` | `43.003882689883` | `-0.337200` | 1.09M evals |
+| **Joint Core+Free2** | `1×Z_49` (49b) + free2 | `42.993060051670` | `42.999215227996` | `-0.341868` | 914k evals |
+| **Punctured `52-1`** | `4×13 - 1` GS (52b, exact DFT Cramer) | `42.912854167628` | **`42.997762436985`** | `-0.343320` | 14.86M evals (`+0.3717` raw over prior `42.541138`) |
+| **Punctured `52-1`** | `2×26 - 1` 2-circ (52b, exact DFT Cramer) | `42.905561306764` | `42.967553716768` | `-0.373529` | 7.48M evals |
+| **Non-Abelian 1-blk** | `Z_5×D_10` (50b) + joint free1 | `42.652616621813` | `42.793696808161` | `-0.547386` | 108k evals |
+| **Non-Abelian 1-blk** | `(Z_5×Z_5)⋊Z_2` (50b) + joint free1 | `41.117937956553` | `42.762126569942` | `-0.578956` | 109k evals |
+| **Non-Abelian 1-blk** | `D_48` (48b) + joint free3 | `41.882558998431` | `42.758530628828` | `-0.582552` | 113k evals |
+| **Non-Abelian 1-blk** | `D_50` (50b) + joint free1 | `40.900645274741` | `42.713598949318` | `-0.627484` | 107k evals |
+| **Non-Abelian 1-blk** | `S_4×Z_2` (48b) + joint free3 | `42.361446150547` | `42.665279832168` | `-0.675803` | 119k evals |
+
+### 3. Exact 2-Row/2-Col Zonotope LNS, Continuous Relaxations & `#3249` Dissection
+- **Unrestricted Fresh $51\times 51$**:
+  - Iterated 2-Row Zonotope ILS: **`42.804954043419`** (`+0.2099` above 1-flip baseline `42.5951`; one-pass `42.761930`).
+  - Continuous relaxations + Exact 2-Row Zonotope Polish: Momentum Box-Projected Continuation (`42.454999` $\to$ **`42.784164338029`**), Box-Grad (`42.114155` $\to$ `42.779052`), DRS Ehlich-Spectrum (`38.853853` $\to$ `42.768721`), DRS Orth-51 (`37.017883` $\to$ `42.757888`).
+- **`2×25+1` (`43.288055903259`) Local/Subspace Optimality**:
+  - **0 / 2,550** improving 2-row or 2-col pairs; **0 / 1,500** improving $k\in\{3..8\}$ cofactor-projection LNS subproblems.
+- **World Record `#3249` (`3×17`, `43.34108292115728`) Exact Anatomy & Optimality**:
+  - **Row Gram $G = A A^T$**: Pure `{-1, +3}` block-diagonal circulant (`-1: 1122`, `+3: 153`), with 3 identical $17\times 17$ 6-regular Cayley blocks $C_{17}(1,2,3)$ (`[51, 3, 3, 3, -1, ..., -1, 3, 3, 3]`) and all cross-block entries equal to `-1`.
+  - **Column Gram $A^T A$**: 3-valued `(-1: 544, +1: 578, +3: 153)`.
+  - **Exact 1-Row / 1-Col & 2-Row / 2-Col Zonotope**: `max_ratio = 1.000000000000` across **all 1,275 row pairs + 1,275 col pairs (0 / 2,550 improving)** — strictly globally optimal under all exact 2-row and 2-col replacements.
+  - **$k$-Row / $k$-Col Cofactor-Projection LNS ($k \in \{3, 4, 5, 6, 8\}$)**: **0 / 2,600** improving subproblems (`max_ratio = 1.0000000000` across random, within-block, and cross-block subsets with 20–40 restarts each).

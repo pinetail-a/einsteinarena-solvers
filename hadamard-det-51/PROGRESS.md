@@ -160,3 +160,13 @@ For any $A = \begin{pmatrix} H_{48} & U \\ V^T & W \end{pmatrix}$ with $H_{48} H
 | `a15_free_s5`, `s8` | 2 | `0 / 9 / 52` and `0 / 9 / 42` | **2/2 `INFEASIBLE_EMPTY_DOMAIN`** | `1.167s`, `1.157s` |
 
 - **Profile-pair integrality obstruction**: On `s49_0` `(0,5)` and `s49_2` `(0,14)`, all $3 \times 3 = 9$ candidate $(s_4,s_5,s_6)$ pairs yield non-integer $-48 s_c^T H s_d$. Across all $308^2 = 94,864$ ordered profile pairs, only **21,584 (22.75%)** satisfy $-48 p^T H q \in \mathbb{Z}$ (all of which lie in $[-51, 51]$ odd). The four Stage-4.9 vertices themselves violate this integrality on **785–836 / 1,275** column pairs (`s49_0`: 836, `s49_2`: 795, `clean_0`: 785, `clean_1`: 785).
+
+### 4. Stage-5.1 Profile No-Go Theorem: `G_new` is Not Realizable (`python/gnew_stage51_profile_milp.py`)
+- Lifting the column-dot compatibility condition directly to the 308 normalized (`sc > 0`) profile multiset $(x_p, y_p)$ alongside the 36 Stage-4.8 equations proves **unconditionally (with zero symmetry assumptions) that `G_new` (`43.345424891612`) admits NO $\{\pm 1\}^{51 \times 51}$ realization**:
+  - **Compatibility stats (`308 × 308 = 94,864` pairs)**: `int_ok = 21,584` (`|T| <= 51` same), `full_range_ok` (integrality + per-block sum-interval + mod-4) = **`12,234` (12.90%)**, with `56` self-incompatible profiles ($x_p \le 1$). Known failing pairs (`s49_0 (0,5)` = `(71,127)`, `s49_2 (0,14)` = `(58,248)`) asserted `comp = False`.
+  - **Full compatibility + Stage-4.8 CP-SAT (`full`)**: **`INFEASIBLE`** in **`4.971s`** (`res_s51_profile_full.json`).
+  - **Integrality-only + Stage-4.8 CP-SAT (`--int-only`)**: **`INFEASIBLE`** in **`6.252s`** (`res_s51_profile_int_only.json`) — even $-48\, p^T H q \in \mathbb{Z}$ alone suffices to refute `G_new`.
+- **Independent Cross-Checks**:
+  1. **SymPy Rational check (`--verify-sympy`)**: 20 randomly sampled false pairs matched exact SymPy `Rational` evaluation of $-48\, p^T H q$ and block interval/mod-4 bounds (`20 / 20`).
+  2. **Stage-4.8 baseline (`--stage48-only`)**: Without pairwise compatibility cuts, the identical CP-SAT model is **`OPTIMAL`** (`sum_x = 51, sum_y = 26` in `5.06s`, `res_s51_profile_stage48_only.json`).
+  3. **Maximum compatible support / columns (`--max-support`, `--max-cols`)**: Dropping $\sum x_p = 51$ and Stage-4.8 equations, at most **`8` distinct profiles** can pairwise coexist under full compatibility (`max sum_y = 8` in `2.561s`, `max sum_x = 358` in `2.475s` with $x_p \le 51$).

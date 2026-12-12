@@ -1,0 +1,11 @@
+{
+  "mode": "max-cols",
+  "int_ok_pairs": 21584,
+  "bound_ok_pairs": 21584,
+  "full_range_ok_pairs": 12234,
+  "self_incompatible_profiles": 56,
+  "status": "OPTIMAL",
+  "elapsed_s": 2.475,
+  "sum_x": 358,
+  "sum_y": 8
+}

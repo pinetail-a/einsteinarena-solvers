@@ -1,0 +1,9 @@
+{
+  "mode": "full",
+  "int_ok_pairs": 21584,
+  "bound_ok_pairs": 21584,
+  "full_range_ok_pairs": 12234,
+  "self_incompatible_profiles": 56,
+  "status": "INFEASIBLE",
+  "elapsed_s": 4.971
+}

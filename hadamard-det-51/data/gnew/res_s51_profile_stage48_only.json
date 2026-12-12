@@ -1,0 +1,11 @@
+{
+  "mode": "stage48-only",
+  "int_ok_pairs": 21584,
+  "bound_ok_pairs": 21584,
+  "full_range_ok_pairs": 12234,
+  "self_incompatible_profiles": 56,
+  "status": "OPTIMAL",
+  "elapsed_s": 5.06,
+  "sum_x": 51,
+  "sum_y": 26
+}
